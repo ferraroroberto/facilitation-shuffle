@@ -113,6 +113,16 @@ Sizes come from a greedy partition of `n` into 4s and 3s (groups are at least 3 
 
 **CLI vs. UI:** the CLI writes ids back into the workbook and exits — useful for scripting, CI fixtures, or offline use. The Streamlit UI instead emits copy-paste Zoom room lists and a downloadable summary xlsx without modifying the original roster file.
 
+## Gate
+
+The gate is the security ratchet, run before every change ships:
+
+```powershell
+& .\.venv\Scripts\python.exe scripts/run_ratchets.py
+```
+
+It runs `ruff` (install it into `.venv`: `pip install ruff`), plus `semgrep`, `pip-audit` and `gitleaks` from `PATH`, against the empty baseline in `.ratchets/security.json`; a missing tool is reported as not confirmed, never as a pass. The app has no outbound fetch, webhook or socket surface, so the remote-control contract tests in `tests/security/` stay as the vendored template. Rules and tools: `docs/security-ratchet.md`. There is no automated test suite.
+
 ## Project structure
 
 ```
@@ -127,6 +137,8 @@ tmp/
   participants.xlsx       Participant roster (gitignored)
 launch_app.bat            Local launch
 launch_server.bat         Streamlit + Cloudflare tunnel
+scripts/                  Vendored security ratchet and its runner
+.ratchets/                Security baseline (empty)
 requirements.txt
 ```
 
