@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font
+from src.safe_files.safe_export import safe_cell
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_XLSX = PROJECT_ROOT / "tmp" / "participants.xlsx"
@@ -345,9 +346,9 @@ def run(path: Path, seed: int | None = None) -> None:
         if n == 0:
             continue
 
-        ws.cell(row=row, column=COL_G2).value = id_pair[name]
-        ws.cell(row=row, column=COL_G4A).value = id_f[name]
-        ws.cell(row=row, column=COL_G4B).value = id_g[name]
+        ws.cell(row=row, column=COL_G2).value = safe_cell(id_pair[name])
+        ws.cell(row=row, column=COL_G4A).value = safe_cell(id_f[name])
+        ws.cell(row=row, column=COL_G4B).value = safe_cell(id_g[name])
 
         # Sheet column “group_repeat”: other people shared with in both phase 2 and phase 3
         f_others = person_to_f_set[name] - {name}
@@ -373,7 +374,7 @@ def _make_fixture_xlsx(path: Path, n: int = 15) -> None:
     ws.title = "Participants"
     headers = ["name", "role", "company", "country", "present"]
     for col, h in enumerate(headers, start=1):
-        ws.cell(row=1, column=col).value = h
+        ws.cell(row=1, column=col).value = safe_cell(h)
     for i in range(n):
         r = 2 + i
         ws.cell(row=r, column=1).value = f"Participant {i + 1}"
