@@ -11,6 +11,7 @@ import pandas as pd
 from openpyxl.styles import Alignment, Font
 
 from src.randomize_groups import _assign_ids
+from src.safe_files.safe_export import safe_frame
 
 
 def build_summary_df(
@@ -46,7 +47,7 @@ def df_to_xlsx_bytes(df: pd.DataFrame) -> bytes:
     """Serialise a DataFrame to xlsx bytes with light formatting."""
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-        df.to_excel(writer, index=False, sheet_name="Groups")
+        safe_frame(df).to_excel(writer, index=False, sheet_name="Groups")
         ws = writer.sheets["Groups"]
         # Bold headers + auto-width
         for cell in ws[1]:
